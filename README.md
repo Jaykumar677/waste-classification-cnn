@@ -1,76 +1,54 @@
 # Waste Classification CNN
 
 ## Overview
-
-This project presents a deep learning solution for automated waste classification using Convolutional Neural Networks (CNNs). The objective is to classify waste images into recyclable categories and evaluate model performance using modern deep learning techniques.
-
-The project explores data preprocessing, data augmentation, model training, performance evaluation, failure analysis, and generalisation testing on unseen images. The implementation is developed using PyTorch and evaluated using multiple classification metrics.
-
-## Project Objectives
-
-* Develop a CNN-based image classification model for waste categorisation.
-* Improve model performance using data augmentation techniques.
-* Evaluate classification performance using accuracy and macro F1-score.
-* Analyse model errors through confusion matrices and failure analysis.
-* Assess the model's ability to generalise to unseen real-world images.
-
-## Technical Stack
-
-### Programming Language
-
-* Python
-
-### Development Environment
-
-* Jupyter Notebook
-
-### Libraries and Frameworks
-
-* PyTorch
-* NumPy
-* Matplotlib
-* Scikit-learn
+This project classifies household recyclables (glass, metal, paper and plastic) from images. It fine-tunes a pre-trained ResNet-18 in PyTorch, compares a baseline against data augmentation, analyses where the model makes mistakes, and tests how well it generalises to real-world images from outside the original dataset.
 
 ## Dataset
+- Four-class subset of the TrashNet dataset: glass, metal, paper and plastic. Split 70/15/15 into training, validation and test sets with a fixed random seed (42).
+- New-domain test set: 40 images collected from Google Images (10 per class), with more varied backgrounds, lighting, scale and clutter than TrashNet. These images were not used for training or model selection.
+- The image data is not included in this repository.
 
-The project uses the TrashNet dataset, which contains labelled images of recyclable waste categories including:
-
-* Glass
-* Metal
-* Paper
-* Plastic
-
-The dataset is divided into training, validation, and testing sets to evaluate model performance.
-
-## Methodology
-
-The project follows a complete deep learning workflow:
-
-1. Data preprocessing and preparation
-2. Data augmentation
-3. Model development and training
-4. Performance evaluation
-5. Confusion matrix analysis
-6. Failure analysis
-7. Generalisation testing on unseen images
+## Approach
+- Model: ResNet-18 with ImageNet pre-trained weights, final layer replaced with 4 outputs
+- Training: Adam optimiser (learning rate 0.001), batch size 32, 10 epochs, images resized to 224 x 224
+- Baseline: resizing only
+- Augmentation: random resized crop, horizontal flip and random rotation (15 degrees)
+- Targeted improvement: the same augmentation plus brightness and contrast jitter, chosen because errors involved lighting and reflections
+- Evaluation: accuracy and macro-F1, a confusion matrix, and a review of misclassified images
 
 ## Results
 
-The trained model demonstrates strong classification performance across multiple waste categories. Evaluation includes:
+Original TrashNet test set:
 
-* Classification Accuracy
-* Macro F1-Score
-* Confusion Matrix Analysis
-* Misclassification Analysis
-* Generalisation Performance
+| Setup | Accuracy | Macro-F1 |
+|---|---|---|
+| Baseline | 0.756 | 0.749 |
+| Augmentation | 0.786 | 0.777 |
+| Augmentation with brightness and contrast jitter | 0.823 | 0.812 |
 
-Detailed results, visualisations, and discussion are available in the project notebook and report.
+New-domain test set (40 Google Images):
 
-## Repository Contents
+| Setup | Accuracy | Macro-F1 |
+|---|---|---|
+| Baseline | 0.225 | 0.210 |
+| Augmentation with brightness and contrast jitter | 0.450 | 0.437 |
 
-* `waste-classification-cnn.ipynb` — Complete project implementation and analysis.
-* `waste-classification-cnn.pdf` — Project report and results.
-* `README.md` — Project documentation.
+- Errors were mostly between glass, plastic and metal, which look alike under reflections and varied lighting. Paper was classified most reliably.
+- Augmentation improved results on the original test set. The brightness and contrast jitter roughly doubled accuracy on the real-world images, but 0.45 is still low, so the model does not yet generalise well outside TrashNet.
 
+## Limitations
+- Each setup was trained once, so small differences may be within run-to-run variation.
+- The new-domain test set has only 40 images.
+- Only four material classes are covered.
 
+## Technical stack
+Python, PyTorch, torchvision, scikit-learn, NumPy, pandas, Matplotlib, Google Colab
 
+## Repository contents
+- `waste-classification-cnn.ipynb`: full implementation and analysis
+- `README.md`: project documentation
+
+## How to run
+1. Open the notebook in Google Colab.
+2. When prompted, upload the dataset zip (`Task3.zip`, one folder per class) and the new-domain test images (`new test.zip`).
+3. Run all cells.
